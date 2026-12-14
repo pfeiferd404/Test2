@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellicum</title>
-<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für quartalsweise Strategie- und monatliche Status-Meetings. Man legt Termine an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
+<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für zwei Terminarten: quartalsweise Strategie-Meetings (Bellicum) und monatliche Status-Meetings (Smallicum). Man legt Termine an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -116,7 +116,7 @@ textarea{resize:vertical;min-height:90px}
     <div class="top">
       <div>
         <h1>Bellicum</h1>
-        <p class="sub">Strategie- und Status-Meetings im Blick: quartalsweise Strategie, monatlicher Status – mit Agenda und Ergebnissen.</p>
+        <p class="sub">Bellicum (Strategie, quartalsweise) und Smallicum (Status, monatlich) im Blick – mit Agenda und Ergebnissen.</p>
       </div>
       <button class="add" id="addBtn">+ Neues Meeting</button>
     </div>
@@ -127,8 +127,8 @@ textarea{resize:vertical;min-height:90px}
       </div>
       <div class="seg" role="group" aria-label="Filter">
         <button data-f="all" aria-pressed="true">Alle</button>
-        <button data-f="q" aria-pressed="false">Quartal</button>
-        <button data-f="m" aria-pressed="false">Monat</button>
+        <button data-f="q" aria-pressed="false">Bellicum</button>
+        <button data-f="m" aria-pressed="false">Smallicum</button>
       </div>
       <div class="nav">
         <button id="prev" aria-label="Zurück">‹</button>
@@ -143,7 +143,7 @@ textarea{resize:vertical;min-height:90px}
   <section>
     <div class="calband" id="cal"></div>
     <div class="calband" style="padding-top:0">
-      <div class="legend"><span class="lq">Quartals-Strategiemeeting</span><span class="lm">Monatliches Status-Meeting</span></div>
+      <div class="legend"><span class="lq">Bellicum · Strategie, quartalsweise</span><span class="lm">Smallicum · Status, monatlich</span></div>
       <div class="msg" id="msg">Lade gemeinsame Meetings …</div>
     </div>
   </section>
@@ -159,7 +159,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const DOW=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const KIND={E:'Entscheidung',A:'Aufgabe',I:'Info'};
-const TYPE={q:'Quartals-Strategie',m:'Monats-Status'};
+const TYPE={q:'Bellicum',m:'Smallicum'};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
@@ -244,8 +244,8 @@ function renderForm(){
   const x=editing;
   $('#panel').innerHTML=`<form id="frm" autocomplete="off">
     <h2>${x._new?'Neues Meeting':'Meeting bearbeiten'}</h2>
-    <label class="f">Art<select name="type"><option value="q"${x.type==='q'?' selected':''}>Quartals-Strategiemeeting</option><option value="m"${x.type==='m'?' selected':''}>Monatliches Status-Meeting</option></select></label>
-    <label class="f">Titel<input type="text" name="title" value="${esc(x.title)}" placeholder="z. B. Strategie Q1 2027" required></label>
+    <label class="f">Art<select name="type"><option value="q"${x.type==='q'?' selected':''}>Bellicum (Strategie, quartalsweise)</option><option value="m"${x.type==='m'?' selected':''}>Smallicum (Status, monatlich)</option></select></label>
+    <label class="f">Titel<input type="text" name="title" value="${esc(x.title)}" placeholder="z. B. Bellicum Q1 2027" required></label>
     <div class="row2">
       <label class="f">Datum<input type="date" name="date" value="${esc(x.date)}" required></label>
       <label class="f">Uhrzeit<input type="time" name="time" value="${esc(x.time)}"></label>
@@ -277,8 +277,8 @@ function renderSide(){
   $('#side').innerHTML=`
     <h2 style="font-size:22px">Überblick</h2>
     <div class="stat">
-      <div><b>${items.filter(x=>x.type==='q').length}</b>Strategie</div>
-      <div><b>${items.filter(x=>x.type==='m').length}</b>Status</div>
+      <div><b>${items.filter(x=>x.type==='q').length}</b>Bellicum</div>
+      <div><b>${items.filter(x=>x.type==='m').length}</b>Smallicum</div>
       <div class="${tasks.length?'hot':''}"><b>${tasks.length}</b>Aufgaben</div>
       <div class="${openAg?'hot':''}"><b>${openAg}</b>nicht abgeschlossen</div>
     </div>
@@ -286,7 +286,7 @@ function renderSide(){
     ${up.length?`<ul class="up">${up.map(x=>`<li><button data-id="${esc(x.id)}"><span class="dt">${esc(short(x.date))}</span><span><span class="tt">${esc(x.title||TYPE[x.type])}</span><small>${TYPE[x.type]}${x.time?' · '+esc(x.time)+' Uhr':''}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Keine anstehenden Meetings.</p>'}
     ${tasks.length?`<h3 class="sec">Aufgaben aus Meetings</h3><ul class="up">${tasks.slice(-6).reverse().map(t=>`<li><button data-id="${esc(t.m.id)}"><span class="dt">${esc(short(t.m.date))}</span><span><span class="tt">${esc(t.text)}</span><small>${t.owner?esc(t.owner)+' · ':''}${esc(t.m.title||TYPE[t.m.type])}</small></span></button></li>`).join('')}</ul>`:''}
     <div class="acts"><button class="btn" data-act="plan">Jahresrhythmus ${year} anlegen</button></div>
-    <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Strategie-Meetings (Quartalsbeginn) und 8 Status-Meetings (übrige Monate) mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
+    <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Bellicum-Termine (Quartalsbeginn) und 8 Smallicum-Termine (übrige Monate) mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
 }
 
 function render(){renderCal();renderPanel();renderSide()}
@@ -335,7 +335,7 @@ async function planYear(){
     let d=new Date(y,m,type==='q'?10:5);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
     const pre=y+'-'+pad(m+1)+'-';
     if(items.some(x=>x.date.startsWith(pre)&&x.type===type))continue;
-    await save({id:uid(),type,title:type==='q'?`Strategie Q${m/3+1} ${y}`:`Status ${MON[m]} ${y}`,date:ymd(d),time:type==='q'?'09:00':'10:00',status:'open',agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''});
+    await save({id:uid(),type,title:type==='q'?`Bellicum Q${m/3+1} ${y}`:`Smallicum ${MON[m]} ${y}`,date:ymd(d),time:type==='q'?'09:00':'10:00',status:'open',agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''});
     n++;
   }
   say(n?`${n} Meetings für ${y} angelegt`:`Für ${y} ist bereits alles geplant`);
