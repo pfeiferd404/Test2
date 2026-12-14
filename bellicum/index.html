@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellicum</title>
-<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für zwei Terminarten: quartalsweise Strategie-Meetings (Bellicum) und monatliche Status-Meetings (Smallicum). Man legt Termine mit Start- und Enddatum an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Glocken-Logo, Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
+<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für zwei Terminarten: quartalsweise Strategie-Meetings (Bellicum) und monatliche Status-Meetings (Smallicum). Man legt Termine mit Start- und Endzeitpunkt an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Glocken-Logo, Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -179,6 +179,7 @@ let sel=null,editing=null,confirmDel=false;
 
 const end=x=>x.endDate&&x.endDate>x.date?x.endDate:x.date;
 const range=x=>end(x)===x.date?fmt(x.date):(()=>{const a=parse(x.date),b=parse(end(x));return a.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:a.getFullYear()!==b.getFullYear()?'numeric':undefined})+' – '+fmt(end(x))})();
+const when=x=>{const t1=x.time?x.time+' Uhr':'',t2=x.endTime?x.endTime+' Uhr':'';if(end(x)===x.date)return fmt(x.date)+(x.time?', '+x.time+(x.endTime?' – '+t2:' Uhr'):(x.endTime?', bis '+t2:''));const a=parse(x.date),b=parse(end(x));const o={weekday:'short',day:'numeric',month:'long'};if(a.getFullYear()!==b.getFullYear())o.year='numeric';return a.toLocaleDateString('de-DE',o)+(t1?', '+t1:'')+' – '+fmt(end(x))+(t2?', '+t2:'')};
 const shortR=x=>end(x)===x.date?short(x.date):short(x.date)+'–'+short(end(x));
 const shown=()=>items.filter(x=>filt==='all'||x.type===filt).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 const byId=id=>items.find(x=>x.id===id);
@@ -229,7 +230,7 @@ function renderPanel(){
   p.innerHTML=`
     <span class="chip ${x.type==='q'?'q':'m'}" style="display:inline-block;width:auto">${TYPE[x.type]}</span>
     <h2 style="margin-top:10px">${esc(x.title||TYPE[x.type])}</h2>
-    <div class="meta"><span>${esc(range(x))}${x.time?', '+esc(x.time)+' Uhr':''}</span>
+    <div class="meta"><span>${esc(when(x))}</span>
       <span class="badge ${done?'st-done':'st-open'}">${done?'Durchgeführt':'Geplant'}</span>
       ${x.updatedBy?`<span>zuletzt bearbeitet von ${esc(nameOf(x.updatedBy))}</span>`:''}</div>
     <h3 class="sec">Agenda</h3>
@@ -255,8 +256,13 @@ function renderForm(){
     <label class="f">Titel<input type="text" name="title" value="${esc(x.title)}" placeholder="z. B. Bellicum Q1 2027" required></label>
     <div class="row2">
       <label class="f">Startdatum<input type="date" name="date" value="${esc(x.date)}" required></label>
+      <label class="f">Startzeit<input type="time" name="time" value="${esc(x.time)}"></label>
+    </div>
+    <div class="row2">
       <label class="f">Enddatum<input type="date" name="endDate" value="${esc(x.endDate||x.date)}" min="${esc(x.date)}" required></label>
-      <label class="f">Uhrzeit<input type="time" name="time" value="${esc(x.time)}"></label>
+      <label class="f">Endzeit<input type="time" name="endTime" value="${esc(x.endTime)}"${end(x)===x.date&&x.time?` min="${esc(x.time)}"`:''}></label>
+    </div>
+    <div class="row2">
       <label class="f">Status<select name="status"><option value="open"${x.status!=='done'?' selected':''}>Geplant</option><option value="done"${x.status==='done'?' selected':''}>Durchgeführt</option></select></label>
     </div>
     <label class="f" for="agL">Agenda</label>
@@ -291,7 +297,7 @@ function renderSide(){
       <div class="${openAg?'hot':''}"><b>${openAg}</b>nicht abgeschlossen</div>
     </div>
     <h3 class="sec">Nächste Meetings</h3>
-    ${up.length?`<ul class="up">${up.map(x=>`<li><button data-id="${esc(x.id)}"><span class="dt">${esc(shortR(x))}</span><span><span class="tt">${esc(x.title||TYPE[x.type])}</span><small>${TYPE[x.type]}${x.time?' · '+esc(x.time)+' Uhr':''}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Keine anstehenden Meetings.</p>'}
+    ${up.length?`<ul class="up">${up.map(x=>`<li><button data-id="${esc(x.id)}"><span class="dt">${esc(shortR(x))}</span><span><span class="tt">${esc(x.title||TYPE[x.type])}</span><small>${TYPE[x.type]}${x.time?' · '+esc(x.time)+(x.endTime&&end(x)===x.date?'–'+esc(x.endTime):'')+' Uhr':''}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Keine anstehenden Meetings.</p>'}
     ${tasks.length?`<h3 class="sec">Aufgaben aus Meetings</h3><ul class="up">${tasks.slice(-6).reverse().map(t=>`<li><button data-id="${esc(t.m.id)}"><span class="dt">${esc(short(t.m.date))}</span><span><span class="tt">${esc(t.text)}</span><small>${t.owner?esc(t.owner)+' · ':''}${esc(t.m.title||TYPE[t.m.type])}</small></span></button></li>`).join('')}</ul>`:''}
     <div class="acts"><button class="btn" data-act="plan">Jahresrhythmus ${year} anlegen</button></div>
     <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Bellicum- und 8 Smallicum-Termine mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
@@ -302,7 +308,7 @@ function render(){renderCal();renderPanel();renderSide()}
 function say(t){$('#msg').textContent=t}
 
 async function save(x){
-  const o={type:x.type,title:x.title,date:x.date,endDate:end(x),time:x.time||'',status:x.status||'open',agenda:x.agenda||[],points:x.points||[],notes:x.notes||'',updatedAt:Date.now(),updatedBy:me||'',createdBy:x.createdBy||me||''};
+  const o={type:x.type,title:x.title,date:x.date,endDate:end(x),time:x.time||'',endTime:x.endTime||'',status:x.status||'open',agenda:x.agenda||[],points:x.points||[],notes:x.notes||'',updatedAt:Date.now(),updatedBy:me||'',createdBy:x.createdBy||me||''};
   const i=items.findIndex(y=>y.id===x.id);
   if(i<0)items.push({id:x.id,...o});else items[i]={id:x.id,...o};
   render();
@@ -318,7 +324,7 @@ async function remove(id){
 function newMeeting(date){
   const d=date||today;const m=parse(d).getMonth();
   const type=m%3===0?'q':'m';
-  editing={_new:true,id:uid(),type,title:'',date:d,endDate:d,time:'09:00',status:'open',
+  editing={_new:true,id:uid(),type,title:'',date:d,endDate:d,time:'09:00',endTime:'',status:'open',
     agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''};
   confirmDel=false;render();
   setTimeout(()=>$('#frm [name=title]')?.focus(),0);
@@ -330,7 +336,7 @@ function readForm(f){
   const fd=new FormData(f);
   const ag=fd.getAll('ag'),agd=fd.getAll('agd');
   const pk=fd.getAll('pk'),pt=fd.getAll('pt'),po=fd.getAll('po');
-  return {...editing,type:fd.get('type'),title:fd.get('title').trim(),date:fd.get('date'),endDate:fd.get('endDate')<fd.get('date')?fd.get('date'):fd.get('endDate'),time:fd.get('time'),status:fd.get('status'),notes:fd.get('notes'),
+  return {...editing,type:fd.get('type'),title:fd.get('title').trim(),date:fd.get('date'),endDate:fd.get('endDate')<fd.get('date')?fd.get('date'):fd.get('endDate'),time:fd.get('time'),endTime:fd.get('endTime'),status:fd.get('status'),notes:fd.get('notes'),
     agenda:ag.map((t,i)=>({text:t.trim(),done:agd[i]==='1'})).filter(a=>a.text),
     points:pt.map((t,i)=>({kind:pk[i],text:t.trim(),owner:po[i].trim()})).filter(p=>p.text)};
 }
@@ -343,7 +349,7 @@ async function planYear(){
     let d=new Date(y,m,type==='q'?10:5);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
     const pre=y+'-'+pad(m+1)+'-';
     if(items.some(x=>x.date.startsWith(pre)&&x.type===type))continue;
-    await save({id:uid(),type,title:type==='q'?`Bellicum Q${m/3+1} ${y}`:`Smallicum ${MON[m]} ${y}`,date:ymd(d),time:type==='q'?'09:00':'10:00',status:'open',agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''});
+    await save({id:uid(),type,title:type==='q'?`Bellicum Q${m/3+1} ${y}`:`Smallicum ${MON[m]} ${y}`,date:ymd(d),time:type==='q'?'09:00':'10:00',endTime:type==='q'?'17:00':'12:00',status:'open',agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''});
     n++;
   }
   say(n?`${n} Meetings für ${y} angelegt`:`Für ${y} ist bereits alles geplant`);
@@ -389,7 +395,7 @@ document.addEventListener('change',e=>{
   const ag=(x.agenda||[]).map((a,i)=>i===+cb.dataset.ag?{...a,done:cb.checked}:a);
   save({...x,agenda:ag});
 });
-document.addEventListener('input',e=>{if(e.target.name!=='date')return;const en=e.target.form?.elements.endDate;if(!en)return;en.min=e.target.value;if(!en.value||en.value<e.target.value)en.value=e.target.value});
+document.addEventListener('input',e=>{const f=e.target.form;if(!f||f.id!=='frm')return;const E=f.elements;if(e.target.name==='date'){E.endDate.min=E.date.value;if(!E.endDate.value||E.endDate.value<E.date.value)E.endDate.value=E.date.value}if(['date','endDate','time'].includes(e.target.name)){if(E.endDate.value===E.date.value&&E.time.value)E.endTime.min=E.time.value;else E.endTime.removeAttribute('min')}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;if(f.id!=='frm')return;
   const x=readForm(f);if(!x.date)return;
