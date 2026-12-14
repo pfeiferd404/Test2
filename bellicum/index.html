@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellicum</title>
+<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für quartalsweise Strategie- und monatliche Status-Meetings. Man legt Termine an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a18);--ink:light-dark(#10201d,#e8efe9);--mute:light-dark(#5a6b67,#9fb0ab);
+--line:light-dark(#dfe6e3,#243531);--soft:light-dark(#f3f7f5,#16231f);
+--g:#00463c;--gl:light-dark(#00463c,#7fd3b9);--lime:#e6f5c8;--coral:#ff6f59;--cell:light-dark(#ffffff,#13201d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--g);color:#fff;padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.01em}
+.sub{color:var(--lime);margin:6px 0 0;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 0;padding-bottom:16px}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:8px 14px;min-height:40px;border-radius:8px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--lime);color:var(--g)}
+.nav{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.nav button{background:rgba(255,255,255,.1);border:0;color:#fff;min-width:44px;min-height:44px;border-radius:10px;font-size:18px}
+.nav .lbl{font-family:"Inter Tight";font-weight:600;font-size:20px;min-width:11ch;text-align:center}
+.add{background:var(--coral);color:#1b0b07;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.calband{background:var(--g);margin:-20px -16px 0;padding:0 16px 20px}
+@media(max-width:900px){.calband{margin:-20px -16px 0}}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow div{color:var(--lime);font-size:13px;padding:4px 6px}
+.cellb{background:var(--cell);border:0;border-radius:8px;min-height:92px;padding:6px;text-align:start;display:flex;flex-direction:column;gap:4px;position:relative}
+.cellb.out{opacity:.45}
+.cellb .d{font-size:13px;color:var(--mute);font-weight:500}
+.cellb.today .d{background:var(--coral);color:#1b0b07;border-radius:99px;padding:0 7px;align-self:start}
+.chip{display:block;width:100%;border:0;border-radius:6px;padding:3px 6px;font-size:13px;line-height:1.3;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.q{background:var(--g);color:#fff}
+:root:not([data-theme=light]) .q{background:light-dark(var(--g),#1f7a68)}
+.m{background:var(--lime);color:var(--g);box-shadow:inset 0 0 0 1px #b9d98a}
+.chip.sel{outline:3px solid var(--coral);outline-offset:1px}
+@media(max-width:600px){.cellb{min-height:64px;padding:4px}.chip{font-size:0;height:8px;padding:0}.cellb .d{font-size:12px}}
+.year{display:grid;gap:10px}
+.qrow{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:6px}
+.qlab{color:var(--lime);font-family:"Inter Tight";font-weight:700;font-size:22px;padding-top:6px}
+.mon{background:var(--cell);border-radius:8px;padding:8px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.mon h3{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.mon h3 button{border:0;background:none;color:var(--gl);font-size:13px;padding:4px;min-height:32px}
+.mon .chip{white-space:normal}
+@media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr)}.qlab{padding:0}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--lime);font-size:13px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.legend .lq::before{background:#fff}.legend .lm::before{background:var(--lime);border:1px solid #b9d98a}
+aside{display:flex;flex-direction:column;gap:20px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-size:26px}
+.meta{color:var(--mute);font-size:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.badge.st-open{background:light-dark(#fff0ed,#3a1d17);color:light-dark(#b3321f,#ffb3a6)}
+.badge.st-done{background:light-dark(#e6f5c8,#22381a);color:light-dark(#2d5a10,#cfe9a6)}
+h3.sec{font-size:15px;margin:18px 0 8px;color:var(--gl)}
+ul.ag{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ul.ag label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;min-height:40px}
+ul.ag input{width:20px;height:20px;margin-top:2px;accent-color:var(--g)}
+ul.ag .done span{text-decoration:line-through;color:var(--mute)}
+.pt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.pt:first-child{border-top:0}
+.k{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;align-self:start}
+.k-E{background:var(--g);color:#fff}.k-A{background:var(--coral);color:#1b0b07}.k-I{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.pt small{grid-column:2;color:var(--mute);font-size:13px}
+.notes{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.btn.dan{color:light-dark(#b3321f,#ff9c8c)}
+.empty{color:var(--mute)}
+form label.f{display:block;font-size:14px;color:var(--mute);margin-top:12px}
+form input[type=text],form input[type=date],form input[type=time],form select,form textarea{display:block;width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:4px;min-height:44px}
+textarea{resize:vertical;min-height:90px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+.lst{display:grid;gap:6px;margin-top:6px}
+.li{display:flex;gap:6px;align-items:center}
+.li input[type=text]{margin:0!important}
+.li select{width:auto!important;margin:0!important;flex:none}
+.li .own{max-width:120px}
+.x{border:0;background:none;color:var(--mute);min-width:40px;min-height:40px;font-size:20px;flex:none}
+.plus{border:1px dashed var(--line);background:none;border-radius:8px;padding:8px;color:var(--gl);margin-top:6px;min-height:40px;width:100%}
+@media(max-width:600px){.li{flex-wrap:wrap}.li .own{max-width:none;flex:1}}
+.up{list-style:none;margin:0;padding:0}
+.up li button{display:flex;gap:12px;width:100%;text-align:start;border:0;background:none;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.up li:first-child button{border-top:0}
+.up .dt{font-family:"Inter Tight";font-weight:700;color:var(--gl);min-width:5.5ch}
+.up .tt{font-weight:500}
+.up small{display:block;color:var(--mute);font-size:13px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+.stat div{font-size:13px;color:var(--mute)}
+.stat b{display:block;font-family:"Inter Tight";font-size:30px;color:var(--ink);line-height:1.1}
+.stat .hot b{color:var(--coral)}
+.msg{font-size:13px;color:var(--lime);margin-top:8px;min-height:1.2em}
+.confirm{background:light-dark(#fff0ed,#3a1d17);border-radius:8px;padding:10px 12px;margin-top:12px;display:none}
+.confirm.on{display:block}
+@media(prefers-reduced-motion:no-preference){.chip,.btn{transition:filter .15s}.chip:hover{filter:brightness(1.08)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Bellicum</h1>
+        <p class="sub">Strategie- und Status-Meetings im Blick: quartalsweise Strategie, monatlicher Status – mit Agenda und Ergebnissen.</p>
+      </div>
+      <button class="add" id="addBtn">+ Neues Meeting</button>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button data-view="month" aria-pressed="true">Monat</button>
+        <button data-view="year" aria-pressed="false">Jahr</button>
+      </div>
+      <div class="seg" role="group" aria-label="Filter">
+        <button data-f="all" aria-pressed="true">Alle</button>
+        <button data-f="q" aria-pressed="false">Quartal</button>
+        <button data-f="m" aria-pressed="false">Monat</button>
+      </div>
+      <div class="nav">
+        <button id="prev" aria-label="Zurück">‹</button>
+        <span class="lbl" id="lbl"></span>
+        <button id="next" aria-label="Weiter">›</button>
+        <button id="todayBtn" style="font-size:14px;padding:0 12px">Heute</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="calband" id="cal"></div>
+    <div class="calband" style="padding-top:0">
+      <div class="legend"><span class="lq">Quartals-Strategiemeeting</span><span class="lm">Monatliches Status-Meeting</span></div>
+      <div class="msg" id="msg">Lade gemeinsame Meetings …</div>
+    </div>
+  </section>
+  <aside>
+    <div class="panel" id="panel"></div>
+    <div class="panel" id="side"></div>
+  </aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const DOW=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const KIND={E:'Entscheidung',A:'Aufgabe',I:'Info'};
+const TYPE={q:'Quartals-Strategie',m:'Monats-Status'};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const fmt=s=>{const d=parse(s);return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'})};
+const short=s=>{const d=parse(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'};
+const today=ymd(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let items=[];         // meetings
+let db=null,user=null,me=null,names={};
+let view='month',filt='all',cur=new Date();cur.setDate(1);
+let sel=null,editing=null,confirmDel=false;
+
+const shown=()=>items.filter(x=>filt==='all'||x.type===filt).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const byId=id=>items.find(x=>x.id===id);
+const chip=x=>`<button class="chip ${x.type==='q'?'q':'m'}${sel===x.id?' sel':''}" data-id="${esc(x.id)}" title="${esc(x.title)}">${x.time?esc(x.time)+' ':''}${esc(x.title||TYPE[x.type])}</button>`;
+
+function renderCal(){
+  const list=shown();
+  if(view==='month'){
+    $('#lbl').textContent=MON[cur.getMonth()]+' '+cur.getFullYear();
+    const first=new Date(cur.getFullYear(),cur.getMonth(),1);
+    const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+    let cells='';
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+      if(i===35&&d.getMonth()!==cur.getMonth())break;
+      const ms=list.filter(x=>x.date===k);
+      cells+=`<div class="cellb${d.getMonth()!==cur.getMonth()?' out':''}${k===today?' today':''}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmt(k))}"><span class="d">${d.getDate()}</span>${ms.map(chip).join('')}</div>`;
+    }
+    $('#cal').innerHTML=`<div class="dow">${DOW.map(d=>`<div>${d}</div>`).join('')}</div><div class="grid">${cells}</div>`;
+  }else{
+    const y=cur.getFullYear();$('#lbl').textContent=String(y);
+    let h='<div class="year">';
+    for(let q=0;q<4;q++){
+      h+=`<div class="qrow"><div class="qlab">Q${q+1}</div>`;
+      for(let m=q*3;m<q*3+3;m++){
+        const pre=y+'-'+pad(m+1)+'-';
+        const ms=list.filter(x=>x.date.startsWith(pre));
+        h+=`<div class="mon"><h3>${MON[m]}<button data-open="${m}" aria-label="${MON[m]} öffnen">Monat →</button></h3>${ms.map(x=>chip({...x,title:short(x.date)+' '+(x.title||TYPE[x.type]),time:''})).join('')||'<span class="empty" style="font-size:13px">–</span>'}</div>`;
+      }
+      h+='</div>';
+    }
+    $('#cal').innerHTML=h+'</div>';
+  }
+}
+
+function nameOf(id){return id?(names[id]||'Kollege'):''}
+
+function renderPanel(){
+  const p=$('#panel');
+  if(editing){renderForm();return}
+  const x=sel&&byId(sel);
+  if(!x){
+    p.innerHTML=`<h2>Meeting auswählen</h2><p class="empty">Wähle ein Meeting im Kalender oder klicke auf einen Tag, um ein neues Meeting mit Agenda anzulegen.</p><div class="acts"><button class="btn pri" data-act="new">+ Neues Meeting</button></div>`;
+    return;
+  }
+  const ag=x.agenda||[],pts=x.points||[];
+  const done=x.status==='done';
+  p.innerHTML=`
+    <span class="chip ${x.type==='q'?'q':'m'}" style="display:inline-block;width:auto">${TYPE[x.type]}</span>
+    <h2 style="margin-top:10px">${esc(x.title||TYPE[x.type])}</h2>
+    <div class="meta"><span>${esc(fmt(x.date))}${x.time?', '+esc(x.time)+' Uhr':''}</span>
+      <span class="badge ${done?'st-done':'st-open'}">${done?'Durchgeführt':'Geplant'}</span>
+      ${x.updatedBy?`<span>zuletzt bearbeitet von ${esc(nameOf(x.updatedBy))}</span>`:''}</div>
+    <h3 class="sec">Agenda</h3>
+    ${ag.length?`<ul class="ag">${ag.map((a,i)=>`<li><label class="${a.done?'done':''}"><input type="checkbox" data-ag="${i}" ${a.done?'checked':''}><span>${esc(a.text)}</span></label></li>`).join('')}</ul>`:'<p class="empty">Noch keine Agendapunkte.</p>'}
+    <h3 class="sec">Wichtige Punkte</h3>
+    ${pts.length?`<div>${pts.map(t=>`<div class="pt"><span class="k k-${esc(t.kind)}">${esc(KIND[t.kind]||'Info')}</span><span>${esc(t.text)}</span>${t.owner?`<small>Verantwortlich: ${esc(t.owner)}</small>`:''}</div>`).join('')}</div>`:'<p class="empty">Noch keine Entscheidungen, Aufgaben oder Infos.</p>'}
+    ${x.notes?`<h3 class="sec">Notizen</h3><div class="notes">${esc(x.notes)}</div>`:''}
+    <div class="acts">
+      <button class="btn pri" data-act="edit">Bearbeiten</button>
+      <button class="btn" data-act="toggle">${done?'Als geplant markieren':'Als durchgeführt markieren'}</button>
+      <button class="btn" data-act="close">Schließen</button>
+    </div>`;
+}
+
+function rowAg(a){return `<div class="li"><input type="text" name="ag" value="${esc(a.text)}" placeholder="Agendapunkt" aria-label="Agendapunkt"><input type="hidden" name="agd" value="${a.done?1:0}"><button type="button" class="x" data-rm aria-label="Entfernen">×</button></div>`}
+function rowPt(t){return `<div class="li"><select name="pk" aria-label="Art">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${t.kind===k?' selected':''}>${v}</option>`).join('')}</select><input type="text" name="pt" value="${esc(t.text)}" placeholder="Punkt" aria-label="Punkt"><input type="text" class="own" name="po" value="${esc(t.owner)}" placeholder="Wer" aria-label="Verantwortlich"><button type="button" class="x" data-rm aria-label="Entfernen">×</button></div>`}
+
+function renderForm(){
+  const x=editing;
+  $('#panel').innerHTML=`<form id="frm" autocomplete="off">
+    <h2>${x._new?'Neues Meeting':'Meeting bearbeiten'}</h2>
+    <label class="f">Art<select name="type"><option value="q"${x.type==='q'?' selected':''}>Quartals-Strategiemeeting</option><option value="m"${x.type==='m'?' selected':''}>Monatliches Status-Meeting</option></select></label>
+    <label class="f">Titel<input type="text" name="title" value="${esc(x.title)}" placeholder="z. B. Strategie Q1 2027" required></label>
+    <div class="row2">
+      <label class="f">Datum<input type="date" name="date" value="${esc(x.date)}" required></label>
+      <label class="f">Uhrzeit<input type="time" name="time" value="${esc(x.time)}"></label>
+      <label class="f">Status<select name="status"><option value="open"${x.status!=='done'?' selected':''}>Geplant</option><option value="done"${x.status==='done'?' selected':''}>Durchgeführt</option></select></label>
+    </div>
+    <label class="f" for="agL">Agenda</label>
+    <div class="lst" id="agL">${(x.agenda||[]).map(rowAg).join('')}</div>
+    <button type="button" class="plus" data-addrow="ag">+ Agendapunkt</button>
+    <label class="f" for="ptL">Wichtige Punkte (Entscheidungen, Aufgaben, Infos)</label>
+    <div class="lst" id="ptL">${(x.points||[]).map(rowPt).join('')}</div>
+    <button type="button" class="plus" data-addrow="pt">+ Punkt</button>
+    <label class="f">Notizen<textarea name="notes" placeholder="Kontext, offene Fragen, Ergebnisse …">${esc(x.notes)}</textarea></label>
+    <div class="acts">
+      <button class="btn pri" type="submit">Speichern</button>
+      <button class="btn" type="button" data-act="cancel">Abbrechen</button>
+      ${x._new?'':'<button class="btn dan" type="button" data-act="del">Löschen</button>'}
+    </div>
+    <div class="confirm${confirmDel?' on':''}" id="cf">Dieses Meeting wirklich für beide löschen?
+      <div class="acts" style="margin-top:8px"><button class="btn dan" type="button" data-act="delyes">Ja, löschen</button><button class="btn" type="button" data-act="delno">Nein</button></div></div>
+  </form>`;
+}
+
+function renderSide(){
+  const list=shown();
+  const up=list.filter(x=>x.date>=today).slice(0,5);
+  const tasks=[];items.forEach(x=>(x.points||[]).forEach(t=>{if(t.kind==='A')tasks.push({...t,m:x})}));
+  const openAg=items.filter(x=>x.status!=='done'&&x.date<today).length;
+  const year=String(new Date().getFullYear()+(new Date().getMonth()===11?1:0));
+  $('#side').innerHTML=`
+    <h2 style="font-size:22px">Überblick</h2>
+    <div class="stat">
+      <div><b>${items.filter(x=>x.type==='q').length}</b>Strategie</div>
+      <div><b>${items.filter(x=>x.type==='m').length}</b>Status</div>
+      <div class="${tasks.length?'hot':''}"><b>${tasks.length}</b>Aufgaben</div>
+      <div class="${openAg?'hot':''}"><b>${openAg}</b>nicht abgeschlossen</div>
+    </div>
+    <h3 class="sec">Nächste Meetings</h3>
+    ${up.length?`<ul class="up">${up.map(x=>`<li><button data-id="${esc(x.id)}"><span class="dt">${esc(short(x.date))}</span><span><span class="tt">${esc(x.title||TYPE[x.type])}</span><small>${TYPE[x.type]}${x.time?' · '+esc(x.time)+' Uhr':''}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Keine anstehenden Meetings.</p>'}
+    ${tasks.length?`<h3 class="sec">Aufgaben aus Meetings</h3><ul class="up">${tasks.slice(-6).reverse().map(t=>`<li><button data-id="${esc(t.m.id)}"><span class="dt">${esc(short(t.m.date))}</span><span><span class="tt">${esc(t.text)}</span><small>${t.owner?esc(t.owner)+' · ':''}${esc(t.m.title||TYPE[t.m.type])}</small></span></button></li>`).join('')}</ul>`:''}
+    <div class="acts"><button class="btn" data-act="plan">Jahresrhythmus ${year} anlegen</button></div>
+    <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Strategie-Meetings (Quartalsbeginn) und 8 Status-Meetings (übrige Monate) mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
+}
+
+function render(){renderCal();renderPanel();renderSide()}
+
+function say(t){$('#msg').textContent=t}
+
+async function save(x){
+  const o={type:x.type,title:x.title,date:x.date,time:x.time||'',status:x.status||'open',agenda:x.agenda||[],points:x.points||[],notes:x.notes||'',updatedAt:Date.now(),updatedBy:me||'',createdBy:x.createdBy||me||''};
+  const i=items.findIndex(y=>y.id===x.id);
+  if(i<0)items.push({id:x.id,...o});else items[i]={id:x.id,...o};
+  render();
+  if(!db){say('Nicht gespeichert: gemeinsamer Speicher nicht verfügbar.');return}
+  try{await db.doc('meetings/'+x.id).set(o);say('Gespeichert · für alle sichtbar')}
+  catch(e){say('Speichern fehlgeschlagen – evtl. fehlt dir Bearbeitungsrecht.')}
+}
+async function remove(id){
+  items=items.filter(x=>x.id!==id);sel=null;editing=null;confirmDel=false;render();
+  if(db){try{await db.doc('meetings/'+id).delete();say('Gelöscht')}catch(e){say('Löschen fehlgeschlagen.')}}
+}
+
+function newMeeting(date){
+  const d=date||today;const m=parse(d).getMonth();
+  const type=m%3===0?'q':'m';
+  editing={_new:true,id:uid(),type,title:'',date:d,time:'09:00',status:'open',
+    agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''};
+  confirmDel=false;render();
+  setTimeout(()=>$('#frm [name=title]')?.focus(),0);
+}
+const AG_Q=['Rückblick Quartal: Ziele vs. Ergebnisse','Markt, Kunden & Pipeline','Strategische Initiativen & Prioritäten','Ressourcen, Team & Freelancer','Ziele und Maßnahmen nächstes Quartal'];
+const AG_M=['Status laufende Projekte','Akquise & Angebote','Auslastung & Kapazität','Offene Aufgaben aus letztem Meeting','Nächste Schritte'];
+
+function readForm(f){
+  const fd=new FormData(f);
+  const ag=fd.getAll('ag'),agd=fd.getAll('agd');
+  const pk=fd.getAll('pk'),pt=fd.getAll('pt'),po=fd.getAll('po');
+  return {...editing,type:fd.get('type'),title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('time'),status:fd.get('status'),notes:fd.get('notes'),
+    agenda:ag.map((t,i)=>({text:t.trim(),done:agd[i]==='1'})).filter(a=>a.text),
+    points:pt.map((t,i)=>({kind:pk[i],text:t.trim(),owner:po[i].trim()})).filter(p=>p.text)};
+}
+
+async function planYear(){
+  const y=Number(new Date().getFullYear()+(new Date().getMonth()===11?1:0));
+  let n=0;
+  for(let m=0;m<12;m++){
+    const type=m%3===0?'q':'m';
+    let d=new Date(y,m,type==='q'?10:5);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+    const pre=y+'-'+pad(m+1)+'-';
+    if(items.some(x=>x.date.startsWith(pre)&&x.type===type))continue;
+    await save({id:uid(),type,title:type==='q'?`Strategie Q${m/3+1} ${y}`:`Status ${MON[m]} ${y}`,date:ymd(d),time:type==='q'?'09:00':'10:00',status:'open',agenda:(type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''});
+    n++;
+  }
+  say(n?`${n} Meetings für ${y} angelegt`:`Für ${y} ist bereits alles geplant`);
+  view='year';cur=new Date(y,0,1);syncSeg();render();
+}
+
+function syncSeg(){
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
+}
+
+function pick(id){const x=byId(id);if(!x)return;sel=id;editing=null;confirmDel=false;
+  const d=parse(x.date);if(view==='month'&&(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear())){cur=new Date(d.getFullYear(),d.getMonth(),1)}
+  render();if(innerWidth<=900)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const v=t.closest('[data-view]');if(v){view=v.dataset.view;syncSeg();renderCal();return}
+  const f=t.closest('[data-f]');if(f){filt=f.dataset.f;syncSeg();renderCal();renderSide();return}
+  const c=t.closest('[data-id]');if(c){e.stopPropagation();pick(c.dataset.id);return}
+  const o=t.closest('[data-open]');if(o){cur=new Date(cur.getFullYear(),+o.dataset.open,1);view='month';syncSeg();renderCal();return}
+  const day=t.closest('[data-day]');if(day){newMeeting(day.dataset.day);if(innerWidth<=900)$('#panel').scrollIntoView({behavior:'smooth'});return}
+  const r=t.closest('[data-rm]');if(r){r.parentElement.remove();return}
+  const ar=t.closest('[data-addrow]');if(ar){const L=$(ar.dataset.addrow==='ag'?'#agL':'#ptL');L.insertAdjacentHTML('beforeend',ar.dataset.addrow==='ag'?rowAg({text:''}):rowPt({kind:'A',text:'',owner:''}));L.lastElementChild.querySelector('input[type=text]').focus();return}
+  const a=t.closest('[data-act]');if(!a)return;
+  const x=sel&&byId(sel);
+  switch(a.dataset.act){
+    case 'new':newMeeting();break;
+    case 'edit':editing=JSON.parse(JSON.stringify(x));renderPanel();break;
+    case 'toggle':save({...x,status:x.status==='done'?'open':'done'});break;
+    case 'close':sel=null;renderPanel();renderCal();break;
+    case 'cancel':editing=null;confirmDel=false;renderPanel();break;
+    case 'del':confirmDel=true;$('#cf').classList.add('on');break;
+    case 'delno':confirmDel=false;$('#cf').classList.remove('on');break;
+    case 'delyes':remove(editing.id);break;
+    case 'plan':planYear();break;
+  }
+});
+document.addEventListener('keydown',e=>{const d=e.target.closest?.('[data-day]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();newMeeting(d.dataset.day)}});
+document.addEventListener('change',e=>{
+  const cb=e.target.closest('[data-ag]');if(!cb)return;
+  const x=byId(sel);if(!x)return;
+  const ag=(x.agenda||[]).map((a,i)=>i===+cb.dataset.ag?{...a,done:cb.checked}:a);
+  save({...x,agenda:ag});
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;if(f.id!=='frm')return;
+  const x=readForm(f);if(!x.date)return;
+  sel=x.id;editing=null;confirmDel=false;save(x);
+});
+$('#addBtn').onclick=()=>newMeeting(view==='month'&&!(cur.getMonth()===new Date().getMonth()&&cur.getFullYear()===new Date().getFullYear())?ymd(cur):today);
+$('#prev').onclick=()=>{cur=view==='month'?new Date(cur.getFullYear(),cur.getMonth()-1,1):new Date(cur.getFullYear()-1,0,1);renderCal()};
+$('#next').onclick=()=>{cur=view==='month'?new Date(cur.getFullYear(),cur.getMonth()+1,1):new Date(cur.getFullYear()+1,0,1);renderCal()};
+$('#todayBtn').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),view==='month'?n.getMonth():0,1);renderCal()};
+
+render();
+
+async function resolveNames(){
+  if(!user)return;
+  const ids=[...new Set(items.map(x=>x.updatedBy).filter(Boolean))];
+  if(!ids.length)return;
+  try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch&&!editing)renderPanel()}catch(e){}
+}
+
+(async()=>{
+  const timer=setTimeout(()=>say('Gemeinsamer Speicher antwortet nicht – Änderungen werden ggf. nicht gespeichert.'),10000);
+  try{user=await claude.use('user');if(user){try{me=await user.id()}catch(e){}}}catch(e){}
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);say('Gemeinsamer Speicher nicht verfügbar (bitte angemeldet öffnen).');return}
+  db.collection('meetings').onSnapshot(snap=>{
+    clearTimeout(timer);
+    items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date);
+    if(sel&&!byId(sel))sel=null;
+    renderCal();renderSide();if(!editing)renderPanel();
+    say(items.length?`${items.length} Meetings · live geteilt`:'Noch keine Meetings – leg das erste an oder nutze „Jahresrhythmus anlegen“.');
+    resolveNames();
+  },err=>{clearTimeout(timer);say('Laden fehlgeschlagen.')});
+})();
+}
+</script>
+</body>
+</html>
