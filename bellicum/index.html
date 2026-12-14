@@ -119,7 +119,7 @@ textarea{resize:vertical;min-height:90px}
         <img src="logo.jpg" alt="Bellicum-Logo: Glocke mit Schwert" width="298" height="380">
         <div>
         <h1>Bellicum</h1>
-        <p class="sub">Bellicum (Strategie, quartalsweise) und Smallicum (Status, monatlich) im Blick – mit Agenda und Ergebnissen.</p>
+        <p class="sub">Bellicum und Smallicum im Blick – mit Agenda und Ergebnissen.</p>
         </div>
       </div>
       <button class="add" id="addBtn">+ Neues Meeting</button>
@@ -147,7 +147,7 @@ textarea{resize:vertical;min-height:90px}
   <section>
     <div class="calband" id="cal"></div>
     <div class="calband" style="padding-top:0">
-      <div class="legend"><span class="lq">Bellicum · Strategie, quartalsweise</span><span class="lm">Smallicum · Status, monatlich</span></div>
+      <div class="legend"><span class="lq">Bellicum</span><span class="lm">Smallicum</span></div>
       <div class="msg" id="msg">Lade gemeinsame Meetings …</div>
     </div>
   </section>
@@ -248,7 +248,7 @@ function renderForm(){
   const x=editing;
   $('#panel').innerHTML=`<form id="frm" autocomplete="off">
     <h2>${x._new?'Neues Meeting':'Meeting bearbeiten'}</h2>
-    <label class="f">Art<select name="type"><option value="q"${x.type==='q'?' selected':''}>Bellicum (Strategie, quartalsweise)</option><option value="m"${x.type==='m'?' selected':''}>Smallicum (Status, monatlich)</option></select></label>
+    <label class="f">Art<select name="type"><option value="q"${x.type==='q'?' selected':''}>Bellicum</option><option value="m"${x.type==='m'?' selected':''}>Smallicum</option></select></label>
     <label class="f">Titel<input type="text" name="title" value="${esc(x.title)}" placeholder="z. B. Bellicum Q1 2027" required></label>
     <div class="row2">
       <label class="f">Datum<input type="date" name="date" value="${esc(x.date)}" required></label>
@@ -258,7 +258,7 @@ function renderForm(){
     <label class="f" for="agL">Agenda</label>
     <div class="lst" id="agL">${(x.agenda||[]).map(rowAg).join('')}</div>
     <button type="button" class="plus" data-addrow="ag">+ Agendapunkt</button>
-    <label class="f" for="ptL">Wichtige Punkte (Entscheidungen, Aufgaben, Infos)</label>
+    <label class="f" for="ptL">Wichtige Punkte</label>
     <div class="lst" id="ptL">${(x.points||[]).map(rowPt).join('')}</div>
     <button type="button" class="plus" data-addrow="pt">+ Punkt</button>
     <label class="f">Notizen<textarea name="notes" placeholder="Kontext, offene Fragen, Ergebnisse …">${esc(x.notes)}</textarea></label>
@@ -290,7 +290,7 @@ function renderSide(){
     ${up.length?`<ul class="up">${up.map(x=>`<li><button data-id="${esc(x.id)}"><span class="dt">${esc(short(x.date))}</span><span><span class="tt">${esc(x.title||TYPE[x.type])}</span><small>${TYPE[x.type]}${x.time?' · '+esc(x.time)+' Uhr':''}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Keine anstehenden Meetings.</p>'}
     ${tasks.length?`<h3 class="sec">Aufgaben aus Meetings</h3><ul class="up">${tasks.slice(-6).reverse().map(t=>`<li><button data-id="${esc(t.m.id)}"><span class="dt">${esc(short(t.m.date))}</span><span><span class="tt">${esc(t.text)}</span><small>${t.owner?esc(t.owner)+' · ':''}${esc(t.m.title||TYPE[t.m.type])}</small></span></button></li>`).join('')}</ul>`:''}
     <div class="acts"><button class="btn" data-act="plan">Jahresrhythmus ${year} anlegen</button></div>
-    <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Bellicum-Termine (Quartalsbeginn) und 8 Smallicum-Termine (übrige Monate) mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
+    <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Bellicum- und 8 Smallicum-Termine mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
 }
 
 function render(){renderCal();renderPanel();renderSide()}
@@ -408,7 +408,7 @@ async function resolveNames(){
   const timer=setTimeout(()=>say('Gemeinsamer Speicher antwortet nicht – Änderungen werden ggf. nicht gespeichert.'),10000);
   try{user=await claude.use('user');if(user){try{me=await user.id()}catch(e){}}}catch(e){}
   try{db=await claude.use('db')}catch(e){db=null}
-  if(!db){clearTimeout(timer);say('Gemeinsamer Speicher nicht verfügbar (bitte angemeldet öffnen).');return}
+  if(!db){clearTimeout(timer);say('Gemeinsamer Speicher nicht verfügbar – bitte angemeldet öffnen.');return}
   db.collection('meetings').onSnapshot(snap=>{
     clearTimeout(timer);
     items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date);
