@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellicum</title>
-<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für zwei Terminarten: quartalsweise Strategie-Meetings (Bellicum) und monatliche Status-Meetings (Smallicum). Man legt Termine mit Start- und Endzeitpunkt an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Glocken-Logo, Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
+<meta name="claude:search" content="Bellicum ist ein geteilter Meeting-Kalender für zwei Terminarten: quartalsweise Strategie-Meetings (Bellicum) und monatliche Status-Meetings (Smallicum). Oben stimmt man in der Terminfindung über Terminvorschläge ab und bestätigt einen, der dann im Kalender landet und im eigenen Outlook geblockt werden kann. Man legt Termine mit Start- und Endzeitpunkt an, pflegt Agenda, Entscheidungen, Aufgaben und Notizen und wählt Meetings in einer Monats- oder Jahresansicht aus. Dunkelgrüner Kopfbereich mit Glocken-Logo, Kalenderraster und Detailspalte, ähnlich einem Team-Kalender mit Protokollfunktion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,38 @@ textarea{resize:vertical;min-height:90px}
 .stat div{font-size:13px;color:var(--mute)}
 .stat b{display:block;font-family:"Inter Tight";font-size:30px;color:var(--ink);line-height:1.1}
 .stat .hot b{color:var(--coral)}
+#find{background:light-dark(#e6f5c8,#18261c);padding:22px 16px 26px}
+.fhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.fhead h2{font-size:28px;color:light-dark(#00463c,#e6f5c8)}.fhead p{margin:4px 0 0;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+.pcard{background:var(--cell);border-radius:12px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.phead{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.phead input{flex:1;font-family:"Inter Tight";font-weight:600;font-size:19px;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:none;min-height:44px}
+.phead input:hover,.phead input:focus{border-color:var(--line)}
+.phead select,.addslot input{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px;min-height:44px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.slot.best{background:light-dark(#f4faea,#1c2c20);margin:0 -16px;padding:10px 16px}
+.sinfo b{font-weight:600}
+.tag{background:var(--coral);color:#1b0b07;border-radius:99px;font-size:12px;font-weight:600;padding:1px 8px;margin-inline-start:4px}
+.vlist{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:13px}
+.v{border-radius:99px;padding:1px 8px}.v-y{background:#e6f5c8;color:#2d5a10}.v-m{background:light-dark(#fff4d6,#3a3115);color:light-dark(#7a5a00,#f3d98a)}.v-n{background:light-dark(#fff0ed,#3a1d17);color:light-dark(#b3321f,#ffb3a6)}
+.oc{font-size:13px;margin-top:4px}.oc.free{color:light-dark(#2d6a10,#cfe9a6)}.oc.busy{color:light-dark(#b3321f,#ff9c8c)}.oc.err{color:var(--mute)}
+.vb{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.vb button{border:0;background:none;padding:6px 10px;min-height:40px;font-size:14px}
+.vb button+button{border-inline-start:1px solid var(--line)}
+.vb .vo-y[aria-pressed=true]{background:#00463c;color:#fff}.vb .vo-m[aria-pressed=true]{background:#f3d98a;color:#3a2b00}.vb .vo-n[aria-pressed=true]{background:var(--coral);color:#1b0b07}
+.sact{display:flex;align-items:center}
+.addslot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+.addslot label{font-size:13px;color:var(--mute);display:grid;gap:2px}.addslot label span{display:flex;gap:4px}
+.pfoot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:10px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--g)}
+.fmsg{font-size:13px;color:var(--mute);margin:8px 0 0}
+.pdone{margin-top:14px;display:grid;gap:4px;font-size:14px}
+.pdone div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.lnk{border:0;background:none;color:var(--gl);text-decoration:underline;padding:6px 0;min-height:36px;font-size:14px}
+.x.sure{font-size:14px;color:light-dark(#b3321f,#ff9c8c);width:auto}
+#find .empty{margin:6px 0}
+@media(max-width:700px){.slot{grid-template-columns:minmax(0,1fr)}.slot.best{margin:0 -16px}.sact{justify-content:space-between}}
 .msg{font-size:13px;color:var(--lime);margin-top:8px;min-height:1.2em}
 .confirm{background:light-dark(#fff0ed,#3a1d17);border-radius:8px;padding:10px 12px;margin-top:12px;display:none}
 .confirm.on{display:block}
@@ -143,6 +175,7 @@ textarea{resize:vertical;min-height:90px}
     </div>
   </div>
 </header>
+<section id="find" aria-label="Terminfindung"></section>
 <main>
   <section>
     <div class="calband" id="cal"></div>
@@ -238,6 +271,9 @@ function renderPanel(){
     <h3 class="sec">Wichtige Punkte</h3>
     ${pts.length?`<div>${pts.map(t=>`<div class="pt"><span class="k k-${esc(t.kind)}">${esc(KIND[t.kind]||'Info')}</span><span>${esc(t.text)}</span>${t.owner?`<small>Verantwortlich: ${esc(t.owner)}</small>`:''}</div>`).join('')}</div>`:'<p class="empty">Noch keine Entscheidungen, Aufgaben oder Infos.</p>'}
     ${x.notes?`<h3 class="sec">Notizen</h3><div class="notes">${esc(x.notes)}</div>`:''}
+    <h3 class="sec">Mein Outlook</h3>
+    ${outl[x.id]?`<p style="margin:0">In deinem Outlook geblockt.${outl[x.id].webLink?` <a href="${esc(outl[x.id].webLink)}" target="_blank" rel="noopener">In Outlook öffnen</a>`:''}</p>`:`<button class="btn" data-act="outlook"${busy['o'+x.id]?' disabled':''}>In meinem Outlook blocken</button>`}
+    ${oMsg[x.id]?`<p class="fmsg">${esc(oMsg[x.id])}</p>`:''}
     <div class="acts">
       <button class="btn pri" data-act="edit">Bearbeiten</button>
       <button class="btn" data-act="toggle">${done?'Als geplant markieren':'Als durchgeführt markieren'}</button>
@@ -303,7 +339,7 @@ function renderSide(){
     <p class="empty" style="font-size:13px;margin:8px 0 0">Legt 4 Bellicum- und 8 Smallicum-Termine mit Standard-Agenda an – nur Tage, an denen noch nichts geplant ist.</p>`;
 }
 
-function render(){renderCal();renderPanel();renderSide()}
+function render(){renderCal();renderPanel();renderSide();renderFind()}
 
 function say(t){$('#msg').textContent=t}
 
@@ -386,6 +422,7 @@ document.addEventListener('click',e=>{
     case 'delno':confirmDel=false;$('#cf').classList.remove('on');break;
     case 'delyes':remove(editing.id);break;
     case 'plan':planYear();break;
+    case 'outlook':blockOutlook(x);break;
   }
 });
 document.addEventListener('keydown',e=>{const d=e.target.closest?.('[data-day]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();newMeeting(d.dataset.day)}});
@@ -406,28 +443,211 @@ $('#prev').onclick=()=>{cur=view==='month'?new Date(cur.getFullYear(),cur.getMon
 $('#next').onclick=()=>{cur=view==='month'?new Date(cur.getFullYear(),cur.getMonth()+1,1):new Date(cur.getFullYear()+1,0,1);renderCal()};
 $('#todayBtn').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),view==='month'?n.getMonth():0,1);renderCal()};
 
+/* ---------- Terminfindung ---------- */
+let props=[],slots=[],votes=[],outl={},chk={},findMsg={},oMsg={},blockPref={},busy={},mcp=null,findDirty=false,confirmP=null;
+const VOPT=[['y','Passt'],['m','Vielleicht'],['n','Passt nicht']];
+const VL={y:'passt',m:'vielleicht',n:'passt nicht'};
+const OUT='Microsoft 365';
+const isField=el=>el&&(/^(SELECT|TEXTAREA)$/.test(el.tagName)||(el.tagName==='INPUT'&&!['checkbox','radio','button','submit'].includes(el.type)));
+
+function renderFind(){
+  const box=$('#find');
+  if(isField(document.activeElement)&&box.contains(document.activeElement)){findDirty=true;return}
+  findDirty=false;confirmP=null;
+  const open=props.filter(p=>p.status!=='confirmed').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const done=props.filter(p=>p.status==='confirmed').sort((a,b)=>(b.confirmedAt||0)-(a.confirmedAt||0)).slice(0,3);
+  box.innerHTML=`<div class="wrap">
+    <div class="fhead"><div><h2>Terminfindung</h2><p>Termine vorschlagen, gemeinsam abstimmen, bestätigen – dann steht der Termin im Kalender.</p></div>
+    <button class="add" data-fx="newp">+ Terminfindung starten</button></div>
+    ${open.length?`<div class="pgrid">${open.map(pcard).join('')}</div>`:'<p class="empty">Keine offene Terminfindung. Starte eine, um Terminvorschläge zu sammeln.</p>'}
+    ${done.length?`<div class="pdone">${done.map(p=>{const m=byId(p.meetingId);return `<div><span>Bestätigt: <b>${esc(p.title||TYPE[p.type])}</b>${m?' · '+esc(when(m)):''}</span>${m?`<button class="lnk" data-id="${esc(m.id)}">Im Kalender ansehen</button>`:''}<button class="lnk" data-fx="delp" data-p="${esc(p.id)}">Ausblenden</button></div>`}).join('')}</div>`:''}
+  </div>`;
+}
+function score(p,s){return votes.filter(v=>v.p===p.id&&v.s===s.id).reduce((n,v)=>n+(v.v==='y'?2:v.v==='m'?1:0),0)}
+function pcard(p){
+  const ss=slots.filter(s=>s.p===p.id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  let best=null;ss.forEach(s=>{if(score(p,s)>(best?score(p,best):0))best=s});
+  return `<article class="pcard">
+    <div class="phead">
+      <input type="text" data-fx-title="${esc(p.id)}" value="${esc(p.title)}" placeholder="Titel, z. B. Bellicum Q1 2027" aria-label="Titel">
+      <select data-fx-type="${esc(p.id)}" aria-label="Art"><option value="q"${p.type==='q'?' selected':''}>Bellicum</option><option value="m"${p.type==='m'?' selected':''}>Smallicum</option></select>
+      <button class="x" data-fx="delp" data-p="${esc(p.id)}" aria-label="Terminfindung löschen">×</button>
+    </div>
+    ${ss.length?ss.map(s=>slotRow(p,s,best&&best.id===s.id)).join(''):'<p class="empty">Noch keine Terminvorschläge – unten eintragen.</p>'}
+    <form class="addslot" data-fx-add="${esc(p.id)}">
+      <label>Start<span><input type="date" name="d" required aria-label="Startdatum"><input type="time" name="t" value="09:00" aria-label="Startzeit"></span></label>
+      <label>Ende<span><input type="date" name="ed" aria-label="Enddatum"><input type="time" name="et" value="11:00" aria-label="Endzeit"></span></label>
+      <button class="btn">+ Vorschlag</button>
+    </form>
+    <div class="pfoot">
+      <label class="chk"><input type="checkbox" data-fx-blk="${esc(p.id)}"${blockPref[p.id]===false?'':' checked'}> Beim Bestätigen in meinem Outlook blocken</label>
+      ${ss.length?`<button class="btn" data-fx="check" data-p="${esc(p.id)}"${busy['c'+p.id]?' disabled':''}>${busy['c'+p.id]?'Prüfe Outlook …':'Mit meinem Outlook abgleichen'}</button>`:''}
+    </div>
+    ${findMsg[p.id]?`<p class="fmsg">${esc(findMsg[p.id])}</p>`:''}
+  </article>`;
+}
+function slotRow(p,s,isBest){
+  const vs=votes.filter(v=>v.p===p.id&&v.s===s.id);
+  const mine=vs.find(v=>v.u===me)?.v;
+  const others=vs.filter(v=>v.u!==me);
+  const c=chk[s.id];
+  return `<div class="slot${isBest?' best':''}">
+    <div class="sinfo"><b>${esc(when(s))}</b>${isBest?' <span class="tag">Favorit</span>':''}
+      <div class="vlist">${others.map(v=>`<span class="v v-${esc(v.v)}">${esc(nameOf(v.u))}: ${esc(VL[v.v]||'')}</span>`).join('')||'<span class="empty">Noch keine weiteren Stimmen</span>'}</div>
+      ${c?`<div class="oc ${c.err?'err':c.n?'busy':'free'}">${esc(c.err||(c.n?'Dein Outlook: belegt – '+c.subj.join(', '):'Dein Outlook: frei'))}</div>`:''}
+    </div>
+    <div class="vb" role="group" aria-label="Meine Stimme">${VOPT.map(([k,l])=>`<button type="button" data-fx="vote" data-p="${esc(p.id)}" data-s="${esc(s.id)}" data-v="${k}" class="vo-${k}" aria-pressed="${mine===k}">${l}</button>`).join('')}</div>
+    <div class="sact"><button class="btn pri" data-fx="conf" data-p="${esc(p.id)}" data-s="${esc(s.id)}"${busy[s.id]?' disabled':''}>Bestätigen</button><button class="x" data-fx="dels" data-s="${esc(s.id)}" aria-label="Vorschlag entfernen">×</button></div>
+  </div>`;
+}
+async function put(path,obj){if(!db){say('Nicht gespeichert: gemeinsamer Speicher nicht verfügbar.');return}try{await db.doc(path).set(obj)}catch(e){say('Speichern fehlgeschlagen – evtl. fehlt dir Bearbeitungsrecht.')}}
+async function del(path){if(db){try{await db.doc(path).delete()}catch(e){say('Löschen fehlgeschlagen.')}}}
+function putProp(p){const i=props.findIndex(x=>x.id===p.id);if(i<0)props.push(p);else props[i]=p;const {id,...o}=p;renderFind();return put('proposals/'+id,o)}
+function newProp(){
+  const p={id:uid(),type:'q',title:'',status:'open',createdBy:me||'',createdAt:Date.now()};
+  putProp(p);setTimeout(()=>$(`[data-fx-title="${p.id}"]`)?.focus(),0);
+}
+function delProp(P){
+  const ss=slots.filter(s=>s.p===P),vs=votes.filter(v=>v.p===P);
+  props=props.filter(x=>x.id!==P);slots=slots.filter(s=>s.p!==P);votes=votes.filter(v=>v.p!==P);renderFind();
+  del('proposals/'+P);ss.forEach(s=>del('slots/'+s.id));vs.forEach(v=>del('votes/'+v.id));
+}
+function delSlot(S){
+  const vs=votes.filter(v=>v.s===S);slots=slots.filter(s=>s.id!==S);votes=votes.filter(v=>v.s!==S);renderFind();
+  del('slots/'+S);vs.forEach(v=>del('votes/'+v.id));
+}
+function vote(P,S,val){
+  if(!me){say('Zum Abstimmen bitte angemeldet öffnen.');return}
+  const id=P+'__'+S+'__'+me;const cur=votes.find(v=>v.id===id);
+  if(cur&&cur.v===val){votes=votes.filter(v=>v.id!==id);renderFind();del('votes/'+id);return}
+  const o={p:P,s:S,u:me,v:val,at:Date.now()};
+  votes=votes.filter(v=>v.id!==id).concat({id,...o});renderFind();put('votes/'+id,o);
+}
+async function confirmSlot(P,S){
+  const p=props.find(x=>x.id===P),s=slots.find(x=>x.id===S);if(!p||!s||busy[S])return;
+  busy[S]=1;renderFind();
+  const m={id:uid(),type:p.type,title:p.title||(TYPE[p.type]+' '+short(s.date)),date:s.date,endDate:s.endDate||s.date,time:s.time||'',endTime:s.endTime||'',status:'open',
+    agenda:(p.type==='q'?AG_Q:AG_M).map(t=>({text:t,done:false})),points:[],notes:''};
+  await save(m);
+  await putProp({...p,status:'confirmed',meetingId:m.id,slotId:s.id,confirmedAt:Date.now()});
+  delete busy[S];
+  const d=parse(m.date);cur=new Date(d.getFullYear(),d.getMonth(),1);view='month';syncSeg();
+  sel=m.id;editing=null;render();
+  $('#panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  if(blockPref[P]!==false)blockOutlook(m);
+}
+function mcpMsg(e,write){
+  switch(e?.code){
+    case 'needs_reauth':return 'Microsoft 365 muss neu verbunden werden: claude.ai → Einstellungen → Konnektoren.';
+    case 'server_not_connected':case 'server_not_found':return 'Microsoft 365 ist bei dir nicht verbunden – in claude.ai unter Einstellungen → Konnektoren verbinden.';
+    case 'selection_required':return 'Bitte in claude.ai auswählen, welche Microsoft-365-Verbindung genutzt werden soll.';
+    case 'approval_required':case 'consent_required':return 'Outlook-Zugriff wurde nicht freigegeben. Erneut klicken, um ihn zu erlauben.';
+    case 'not_in_manifest':return 'Outlook-Zugriff ist für diese Seite bei dir ausgeschaltet.';
+    case 'blocked_by_policy':return 'Diese Outlook-Funktion ist für dich nicht verfügbar.';
+    case 'tool_error':return 'Outlook hat abgelehnt: '+String(e.message||'').slice(0,160);
+    case 'server_unavailable':case 'upstream_error':case 'rate_limited':return write?'Outlook hat nicht rechtzeitig geantwortet. Bitte erst in Outlook nachsehen, ob der Termin angelegt wurde, bevor du es erneut versuchst.':'Outlook gerade nicht erreichbar – bitte später erneut abgleichen.';
+    case 'held_export':return e.message||'Outlook ist in dieser Ansicht nicht verfügbar.';
+    default:return 'Outlook ist in dieser Ansicht nicht verfügbar.';
+  }
+}
+const addH=(t,h)=>{const[a,b]=t.split(':').map(Number);return pad(Math.min(a+h,23))+':'+pad(a+h>23?59:b)};
+async function blockOutlook(m){
+  if(busy['o'+m.id])return;
+  if(!mcp){oMsg[m.id]='Outlook-Verbindung ist in dieser Ansicht nicht verfügbar (claude.ai, angemeldet, mit Microsoft-365-Connector).';if(!editing)renderPanel();return}
+  const t1=m.time||'09:00',ed=end(m);let t2=m.endTime||(ed===m.date?addH(t1,1):'17:00');
+  if(ed===m.date&&t2<=t1)t2=addH(t1,1);
+  const body='Agenda:\n'+((m.agenda||[]).map(a=>'- '+a.text).join('\n')||'-')+'\n\nEingetragen über Bellicum.';
+  busy['o'+m.id]=1;oMsg[m.id]='Wird in deinem Outlook eingetragen …';if(!editing)renderPanel();
+  try{
+    const r=await mcp.callTool(OUT,'outlook_create_event',{subject:String(m.title||TYPE[m.type]).slice(0,255),start:{dateTime:m.date+'T'+t1,timeZone:'Europe/Berlin'},end:{dateTime:ed+'T'+t2,timeZone:'Europe/Berlin'},body,showAs:'busy'});
+    const pl=r?.payload&&typeof r.payload==='object'?r.payload:{};const ev=pl.event&&typeof pl.event==='object'?pl.event:pl;
+    const wl=typeof ev.webLink==='string'&&ev.webLink.startsWith('https://')?ev.webLink:'';
+    const rec={eventId:String(ev.id||''),webLink:wl,at:Date.now()};
+    outl[m.id]=rec;oMsg[m.id]='';
+    if(db&&me){try{await db.doc('data/users/'+me+'/'+m.id).set(rec)}catch(e){}}
+  }catch(e){oMsg[m.id]=mcpMsg(e,true)}
+  delete busy['o'+m.id];if(!editing)renderPanel();
+}
+const dtv=o=>{const s=typeof o==='string'?o:o?.dateTime;return typeof s==='string'?s.slice(0,16):''};
+function events(r){
+  const out=[];const add=x=>{if(!x)return;if(Array.isArray(x)){x.forEach(add);return}
+    if(typeof x==='object'){if(x.start&&x.end){out.push(x);return}for(const k of ['events','value','results','items','data'])if(Array.isArray(x[k]))add(x[k])}};
+  add(r?.payload);
+  if(!out.length)for(const c of r?.content||[])if(c?.type==='text'){try{add(JSON.parse(c.text))}catch(e){}}
+  return out;
+}
+async function checkOutlook(P){
+  const ss=slots.filter(s=>s.p===P);if(!ss.length||busy['c'+P])return;
+  if(!mcp){findMsg[P]='Outlook-Verbindung ist in dieser Ansicht nicht verfügbar.';renderFind();return}
+  busy['c'+P]=1;findMsg[P]='';renderFind();
+  for(const s of ss){
+    const ed=s.endDate||s.date,st=s.date+'T'+(s.time||'00:00'),en=ed+'T'+(s.endTime||'23:59');
+    const prev=ymd(new Date(parse(s.date).getTime()-864e5));
+    try{
+      const r=await mcp.callTool(OUT,'outlook_calendar_search',{query:'*',afterDateTime:prev+'T00:00',beforeDateTime:ed+'T23:59',limit:25,offset:0});
+      const ev=events(r).filter(v=>{const a=dtv(v.start),b=dtv(v.end);return a&&b&&a<en&&b>st&&v.showAs!=='free'&&!v.isCancelled});
+      chk[s.id]={n:ev.length,subj:ev.map(v=>String(v.subject||'Termin')).slice(0,3)};
+    }catch(e){chk[s.id]={err:mcpMsg(e,false)};if(e?.code!=='server_unavailable'&&e?.code!=='upstream_error'&&e?.code!=='tool_error')break}
+  }
+  delete busy['c'+P];findMsg[P]='Der Outlook-Abgleich ist nur für dich sichtbar und wird nicht gespeichert.';renderFind();
+}
+$('#find').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fx]');if(!b)return;
+  const P=b.dataset.p,S=b.dataset.s;
+  switch(b.dataset.fx){
+    case 'newp':newProp();break;
+    case 'delp':if(confirmP!==P){confirmP=P;b.textContent='Wirklich löschen?';b.classList.add('sure');return}delProp(P);break;
+    case 'vote':vote(P,S,b.dataset.v);break;
+    case 'dels':delSlot(S);break;
+    case 'conf':confirmSlot(P,S);break;
+    case 'check':checkOutlook(P);break;
+  }
+});
+$('#find').addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.fxTitle){const p=props.find(x=>x.id===d.fxTitle);if(p&&p.title!==t.value.trim())putProp({...p,title:t.value.trim()})}
+  else if(d.fxType){const p=props.find(x=>x.id===d.fxType);if(p&&p.type!==t.value)putProp({...p,type:t.value})}
+  else if(d.fxBlk)blockPref[d.fxBlk]=t.checked;
+});
+$('#find').addEventListener('input',e=>{const f=e.target.form;if(!f||!f.dataset.fxAdd||e.target.name!=='d')return;const E=f.elements;E.ed.min=E.d.value;if(!E.ed.value||E.ed.value<E.d.value)E.ed.value=E.d.value});
+$('#find').addEventListener('focusout',()=>setTimeout(()=>{if(findDirty&&!(isField(document.activeElement)&&$('#find').contains(document.activeElement)))renderFind()},0));
+$('#find').addEventListener('submit',e=>{
+  e.preventDefault();e.stopPropagation();
+  const f=e.target;const P=f.dataset.fxAdd;if(!P)return;const E=f.elements;
+  const d=E.d.value;if(!d)return;let ed=E.ed.value||d;if(ed<d)ed=d;
+  const s={p:P,date:d,time:E.t.value,endDate:ed,endTime:E.et.value,by:me||'',at:Date.now()};
+  if(ed===d&&s.time&&s.endTime&&s.endTime<=s.time){findMsg[P]='Das Ende muss nach dem Start liegen.';document.activeElement?.blur();renderFind();return}
+  const id=uid();slots.push({id,...s});findMsg[P]='';document.activeElement?.blur();renderFind();put('slots/'+id,s);
+});
+
 render();
 
 async function resolveNames(){
   if(!user)return;
-  const ids=[...new Set(items.map(x=>x.updatedBy).filter(Boolean))];
+  const ids=[...new Set(items.map(x=>x.updatedBy).concat(votes.map(v=>v.u)).filter(Boolean))];
   if(!ids.length)return;
-  try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch&&!editing)renderPanel()}catch(e){}
+  try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch){if(!editing)renderPanel();renderFind()}}catch(e){}
 }
 
 (async()=>{
   const timer=setTimeout(()=>say('Gemeinsamer Speicher antwortet nicht – Änderungen werden ggf. nicht gespeichert.'),10000);
   try{user=await claude.use('user');if(user){try{me=await user.id()}catch(e){}}}catch(e){}
   try{db=await claude.use('db')}catch(e){db=null}
+  claude.use('mcp').then(m=>{mcp=m},()=>{});
   if(!db){clearTimeout(timer);say('Gemeinsamer Speicher nicht verfügbar – bitte angemeldet öffnen.');return}
   db.collection('meetings').onSnapshot(snap=>{
     clearTimeout(timer);
     items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date);
     if(sel&&!byId(sel))sel=null;
-    renderCal();renderSide();if(!editing)renderPanel();
+    renderCal();renderSide();renderFind();if(!editing)renderPanel();
     say(items.length?`${items.length} Meetings · live geteilt`:'Noch keine Meetings – leg das erste an oder nutze „Jahresrhythmus anlegen“.');
     resolveNames();
   },err=>{clearTimeout(timer);say('Laden fehlgeschlagen.')});
+  const ls=(c,f)=>db.collection(c).onSnapshot(snap=>{f(snap.docs.map(d=>({id:d.id,...d.data()})));renderFind()},()=>{});
+  ls('proposals',a=>{props=a});
+  ls('slots',a=>{slots=a.filter(x=>x.date)});
+  ls('votes',a=>{votes=a;resolveNames()});
+  if(me)db.collection('data/users/'+me).onSnapshot(snap=>{outl={};snap.docs.forEach(d=>{outl[d.id]=d.data()});if(!editing)renderPanel()},()=>{});
 })();
 }
 </script>
